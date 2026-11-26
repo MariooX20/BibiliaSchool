@@ -28,6 +28,9 @@ export function AuthProvider({ children }) {
     }
 
     try {
+      if (!lastFetchedUserIdRef.current) {
+        setLoading(true);
+      }
       lastFetchedUserIdRef.current = sessionUser.id;
 
       // 1. Fetch profile from profiles table

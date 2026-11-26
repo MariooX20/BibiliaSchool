@@ -13,6 +13,7 @@ import Login from './components/auth/Login'
 import ForgotPassword from './components/auth/ForgotPassword'
 import ResetPassword from './components/auth/ResetPassword'
 import Enroll from './components/enroll/Enroll'
+import { ProtectedRoute, GuestRoute } from './components/auth/ProtectedRoute'
 import { Routes, Route, useNavigate } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 
@@ -37,8 +38,8 @@ function App() {
   }, [navigate]);
 
   const handleLogout = async () => {
+    navigate('/', { replace: true });
     await logout();
-    navigate('/');
   };
 
   // ── Theme state ──────────────────────────────────────────────────────────
@@ -59,11 +60,10 @@ function App() {
   }, [themeMode]);
 
   return (
-    <div className={`min-h-screen flex flex-col transition-colors duration-300 ${
-      themeMode === 'dark'  ? 'bg-deep-950 text-gray-100' :
-      themeMode === 'sepia' ? 'bg-[#f7f3e3] text-[#433422]' :
-                              'bg-stone-50 text-stone-900'
-    }`}>
+    <div className={`min-h-screen flex flex-col transition-colors duration-300 ${themeMode === 'dark' ? 'bg-deep-950 text-gray-100' :
+        themeMode === 'sepia' ? 'bg-[#f7f3e3] text-[#433422]' :
+          'bg-stone-50 text-stone-900'
+      }`}>
 
       <Header
         themeMode={themeMode}
@@ -82,18 +82,54 @@ function App() {
           } />
 
           <Route path="/courses" element={<Courses currentUser={currentUser} />} />
-          <Route path="/year1" element={<Year1 />} />
-          <Route path="/year1_old" element={<Year1OldTestament />} />
-          <Route path="/year1_new" element={<Year1NewTestament />} />
-          <Route path="/year2" element={<Year2 />} />
+
+          {/* Year 1 routes (require login + authLevel >= 1) */}
+          <Route
+            element={
+              <ProtectedRoute
+                requiredAuthLevel={1}
+                loginNotice="يرجى تسجيل الدخول أولاً للوصول إلى المحاضرات."
+              />
+            }
+          >
+            <Route path="/year1" element={<Year1 />} />
+            <Route path="/year1_old" element={<Year1OldTestament />} />
+            <Route path="/year1_new" element={<Year1NewTestament />} />
+          </Route>
+
+          {/* Year 2 route (require login + authLevel >= 2) */}
+          <Route
+            element={
+              <ProtectedRoute
+                requiredAuthLevel={2}
+                loginNotice="يرجى تسجيل الدخول أولاً للوصول إلى المحاضرات."
+              />
+            }
+          >
+            <Route path="/year2" element={<Year2 />} />
+          </Route>
 
           <Route path="/contactus" element={<ContactUs themeMode={themeMode} currentUser={currentUser} />} />
 
-          <Route path="/profile" element={
-            <Profile themeMode={themeMode} currentUser={currentUser} />
-          } />
+          {/* Profile route (requires login) */}
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute loginNotice="يرجى تسجيل الدخول أولاً للوصول إلى ملفك الشخصي.">
+                <Profile themeMode={themeMode} currentUser={currentUser} />
+              </ProtectedRoute>
+            }
+          />
 
-          <Route path="/login" element={<Login themeMode={themeMode} />} />
+          {/* Login route (redirects authenticated users away) */}
+          <Route
+            path="/login"
+            element={
+              <GuestRoute>
+                <Login themeMode={themeMode} />
+              </GuestRoute>
+            }
+          />
           <Route path="/forgot-password" element={<ForgotPassword themeMode={themeMode} />} />
           <Route path="/reset-password" element={<ResetPassword themeMode={themeMode} />} />
           <Route path="/enroll" element={<Enroll themeMode={themeMode} currentUser={currentUser} />} />

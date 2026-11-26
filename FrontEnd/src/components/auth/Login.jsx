@@ -1,16 +1,26 @@
 import { useState } from 'react';
 import { LogIn, Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import SignUpModal from './SignUpModal';
 
 function Login({ themeMode }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { refreshProfile } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
+
+  const authNotice = location.state?.authNotice || '';
+  const rawFrom = location.state?.from;
+  const redirectTarget =
+    typeof rawFrom === 'string' && rawFrom.startsWith('/') && rawFrom !== '/login'
+      ? rawFrom
+      : '/';
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -34,7 +44,10 @@ function Login({ themeMode }) {
       }
 
       if (data.user) {
-        navigate('/', { replace: true }); 
+        if (refreshProfile) {
+          await refreshProfile();
+        }
+        navigate(redirectTarget, { replace: true });
       }
     } catch (err) {
       console.error('Login error:', err);
@@ -65,6 +78,13 @@ function Login({ themeMode }) {
             قم بتسجيل الدخول للوصول إلى حسابك
           </p>
         </div>
+
+        {authNotice && !error && (
+          <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 p-3 rounded-xl text-sm font-medium mb-4 text-right" dir="rtl">
+            <AlertCircle size={18} className="shrink-0" />
+            <span>{authNotice}</span>
+          </div>
+        )}
 
         <form onSubmit={handleLogin} className="space-y-5 text-right" dir="rtl">
           <div>

@@ -1,10 +1,17 @@
 import { useState, useEffect } from 'react';
 import { BookOpen, Video, Lock, AlertCircle } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 function Courses({ currentUser }) {
   const navigate = useNavigate();
-  const [toastMessage, setToastMessage] = useState('');
+  const location = useLocation();
+  const [toastMessage, setToastMessage] = useState(() => location.state?.authNotice || '');
+
+  useEffect(() => {
+    if (location.state?.authNotice) {
+      window.history.replaceState({}, '');
+    }
+  }, [location.state]);
 
   // Clear toast after 3 seconds
   useEffect(() => {
