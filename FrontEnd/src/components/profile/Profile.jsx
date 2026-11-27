@@ -22,6 +22,11 @@ const GRADUATION_PROJECT_FORM_URL =
 const PDF_PROJECT_FORM_URL =
   "https://forms.gle/iS91YSBtqNmfLt91A";
 
+const LEVEL2_PROJECT_FORM_URL =
+  "https://forms.gle/BLXFQkTNS38b3Nfi8";
+const LEVEL2_PDF_PROJECT_FORM_URL =
+  "https://forms.gle/z94yBKEYigjzsedZA";
+
 const Profile = ({ themeMode, currentUser }) => {
   const { currentUser: authUser, refreshProfile } = useAuth();
   const activeUser = currentUser || authUser;
@@ -166,6 +171,10 @@ const Profile = ({ themeMode, currentUser }) => {
   const currentAuthLevel = Number(
     dbAuthLevel ?? activeUser?.authLevel ?? activeUser?.auth_level ?? 0
   );
+
+  const isLevel2 = currentAuthLevel === 2;
+  const projectFormUrl = isLevel2 ? LEVEL2_PROJECT_FORM_URL : GRADUATION_PROJECT_FORM_URL;
+  const pdfFormUrl = isLevel2 ? LEVEL2_PDF_PROJECT_FORM_URL : PDF_PROJECT_FORM_URL;
 
   // Real attendance (sessions held for the student's year vs. their QR scans)
   const att = useAttendance(studentCode, currentAuthLevel, qrLoading);
@@ -418,7 +427,7 @@ const Profile = ({ themeMode, currentUser }) => {
                   </div>
                 ) : (
                   <a
-                    href={GRADUATION_PROJECT_FORM_URL}
+                    href={projectFormUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="cursor-pointer inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d97706] via-[#f59e0b] to-[#fbbf24] hover:from-[#b45309] hover:to-[#f59e0b] text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition-all transform hover:scale-[1.02]"
@@ -469,7 +478,7 @@ const Profile = ({ themeMode, currentUser }) => {
                   </div>
                 ) : (
                   <a
-                    href={PDF_PROJECT_FORM_URL}
+                    href={pdfFormUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="cursor-pointer inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d97706] via-[#f59e0b] to-[#fbbf24] hover:from-[#b45309] hover:to-[#f59e0b] text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition-all transform hover:scale-[1.02]"
